@@ -121,9 +121,9 @@ export default function ClassDetailPage() {
 
     const sessionsForSelectedDate = selectedDate
         ? sessions.filter(
-              (s) =>
-                  new Date(s.date).toDateString() === selectedDate.toDateString()
-          )
+            (s) =>
+                new Date(s.date).toDateString() === selectedDate.toDateString()
+        )
         : [];
 
     const handleDateSelect = (date) => {
@@ -651,61 +651,64 @@ export default function ClassDetailPage() {
                                             </p>
                                         ) : (
                                             <div className="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
-                                                {sessionsForSelectedDate.map((session) => {
-                                                    const isSelected =
-                                                        selectedSession?._id === session._id;
+                                                {sessionsForSelectedDate
+                                                    .sort((a, b) => {
+                                                        const timeA = new Date(`1970/01/01 ${a.startTime}`);
+                                                        const timeB = new Date(`1970/01/01 ${b.startTime}`);
+                                                        return timeB - timeA;
+                                                    })
+                                                    .map((session) => {
+                                                        const isSelected =
+                                                            selectedSession?._id === session._id;
 
-                                                    const timeStr = `${session.startTime} - ${session.endTime}`;
+                                                        const timeStr = `${session.startTime} - ${session.endTime}`;
 
-                                                    const availableSeats = Math.max(
-                                                        0,
-                                                        (session.capacity || 0) -
+                                                        const availableSeats = Math.max(
+                                                            0,
+                                                            (session.capacity || 0) -
                                                             (session.bookedSeats || 0)
-                                                    );
+                                                        );
 
-                                                    const isFull = availableSeats <= 0;
+                                                        const isFull = availableSeats <= 0;
 
-                                                    return (
-                                                        <button
-                                                            key={session._id}
-                                                            type="button"
-                                                            disabled={isFull}
-                                                            onClick={() => setSelectedSession(session)}
-                                                            className={`p-3 rounded-2xl border text-left transition-all flex flex-col justify-between ${
-                                                                isSelected
-                                                                    ? "border-[#2d5248] bg-[#2d5248] text-white shadow-md"
-                                                                    : isFull
-                                                                    ? "border-red-100 bg-red-50 text-slate-400 cursor-not-allowed"
-                                                                    : "border-slate-200 bg-[#f8fbf9] text-[#2d5248] hover:border-[#2d5248]/50"
-                                                            }`}
-                                                        >
-                                                            <span
-                                                                className={`text-[10px] font-bold ${
-                                                                    isSelected
-                                                                        ? "text-emerald-100"
+                                                        return (
+                                                            <button
+                                                                key={session._id}
+                                                                type="button"
+                                                                disabled={isFull}
+                                                                onClick={() => setSelectedSession(session)}
+                                                                className={`p-3 rounded-2xl border text-left transition-all flex flex-col justify-between ${isSelected
+                                                                        ? "border-[#2d5248] bg-[#2d5248] text-white shadow-md"
                                                                         : isFull
-                                                                        ? "text-red-400"
-                                                                        : "text-[#5b8077]"
-                                                                }`}
+                                                                            ? "border-red-100 bg-red-50 text-slate-400 cursor-not-allowed"
+                                                                            : "border-slate-200 bg-[#f8fbf9] text-[#2d5248] hover:border-[#2d5248]/50"
+                                                                    }`}
                                                             >
-                                                                ⏰ {timeStr}
-                                                            </span>
-                                                            <span
-                                                                className={`text-[10px] mt-1 ${
-                                                                    isSelected
-                                                                        ? "text-emerald-100"
-                                                                        : isFull
-                                                                        ? "text-red-400"
-                                                                        : "text-[#5b8077]"
-                                                                }`}
-                                                            >
-                                                                {isFull
-                                                                    ? "Full"
-                                                                    : `Seats: ${availableSeats}`}
-                                                            </span>
-                                                        </button>
-                                                    );
-                                                })}
+                                                                <span
+                                                                    className={`text-[10px] font-bold ${isSelected
+                                                                            ? "text-emerald-100"
+                                                                            : isFull
+                                                                                ? "text-red-400"
+                                                                                : "text-[#5b8077]"
+                                                                        }`}
+                                                                >
+                                                                    ⏰ {timeStr}
+                                                                </span>
+                                                                <span
+                                                                    className={`text-[10px] mt-1 ${isSelected
+                                                                            ? "text-emerald-100"
+                                                                            : isFull
+                                                                                ? "text-red-400"
+                                                                                : "text-[#5b8077]"
+                                                                        }`}
+                                                                >
+                                                                    {isFull
+                                                                        ? "Full"
+                                                                        : `Seats: ${availableSeats}`}
+                                                                </span>
+                                                            </button>
+                                                        );
+                                                    })}
                                             </div>
                                         )}
                                     </>
